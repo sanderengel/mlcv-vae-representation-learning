@@ -10,6 +10,9 @@ N_EPOCHS = 50
 
 SEED = 70766
 
+# Constant even if testing runs on different seeds so validation data is the same
+SPLIT_SEED = 70766
+
 # Specific to AE and VAE
 LATENT_DIM = 16
 

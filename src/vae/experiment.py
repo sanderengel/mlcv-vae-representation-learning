@@ -53,7 +53,9 @@ def run_experiment(
         print(f"Created directory '{run_dir}'")
 
     set_seed(seed)
-    train_loader, val_loader, _, info = get_dataloaders(dataset, batch_size=batch_size, seed=seed)
+    train_loader, val_loader, _, info = get_dataloaders(
+        dataset, batch_size=batch_size, seed=config.SPLIT_SEED
+    )
 
     # Backbone defaults from config, dataset shape from info, explicit overrides win
     model_kwargs = {
