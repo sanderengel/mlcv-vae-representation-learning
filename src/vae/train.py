@@ -55,7 +55,9 @@ def fit(
     verbose: bool = True
 ) -> tuple[dict, int]:
     if verbose:
-        print(f"Training model {type(model).__name__} with lr={lr} over {n_epochs} epochs...")
+        beta = getattr(model, "beta", None)
+        model_str = f"{type(model).__name__} (beta={beta})" if beta is not None else str(type(model).__name__)
+        print(f"Training model {model_str} with lr={lr} over {n_epochs} epochs...")
 
     optimizer = torch.optim.Adam(model.parameters(), lr=lr)
 
