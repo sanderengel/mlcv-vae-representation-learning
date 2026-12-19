@@ -51,3 +51,22 @@ def test_bigger_backbone(model_cls, x):
 def test_invalid_image_size_raises():
     with pytest.raises(ValueError):
         AE(image_size=30)
+
+
+@pytest.mark.parametrize("model_cls, expected", [
+    (AE, {"z": (8, 16)}),
+    (VAE, {"mu": (8, 16), "logvar": (8, 16)}),
+    (VQVAE, {"indices": (8, 7, 7)}),
+])
+def test_latents_keys_and_shapes(model_cls, expected, x):
+    model = model_cls().eval()
+    latents = model.latents(x)
+    assert {name: tuple(value.shape) for name, value in latents.items()} == expected
+
+
+def test_vqvae_z_q_can_be_rebuilt_from_indices(x):
+    model = VQVAE().eval()
+    z_q, _ = model.quantizer.quantize(model.encode(x))
+    indices = model.latents(x)["indices"]
+    rebuilt = model.quantizer.codebook(indices).permute(0, 3, 1, 2)  # (B, H, W, D) -> (B, D, H, W)
+    assert torch.equal(rebuilt, z_q)
