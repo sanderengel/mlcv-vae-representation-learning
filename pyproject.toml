@@ -14,7 +14,9 @@ dependencies = [
     "pandas",
     "ipykernel",
     "matplotlib",
-    "seaborn"
+    "seaborn",
+    "scikit-learn",
+    "torchmetrics"
 ]
 
 [project.optional-dependencies]
