@@ -1,17 +1,12 @@
-import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
+
+from vae.utils import history_to_df
 
 
 def plot_history(history: dict, title: str | None = None):
     """Plot train/val curves for each loss component in history, one panel per component."""
-    rows = [
-        {"epoch": epoch, "split": split, "component": component, "value": value}
-        for split, components in history.items()
-        for component, values in components.items()
-        for epoch, value in enumerate(values, start=1)
-    ]
-    df = pd.DataFrame(rows)
+    df = history_to_df(history)
 
     g = sns.relplot(
         data=df, x="epoch", y="value", hue="split", col="component",

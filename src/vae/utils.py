@@ -1,6 +1,7 @@
 import random
 import torch
 import numpy as np
+import pandas as pd
 
 
 def get_device(verbose: bool = False) -> torch.device:
@@ -20,3 +21,13 @@ def set_seed(seed: int = 0) -> None:
     random.seed(seed)
     np.random.seed(seed)
     torch.manual_seed(seed)
+
+
+def history_to_df(history: dict) -> pd.DataFrame:
+    """Convert a training history to long format, one row per epoch, split and loss component."""
+    return pd.DataFrame([
+        {"epoch": epoch, "split": split, "component": component, "value": value}
+        for split, components in history.items()
+        for component, values in components.items()
+        for epoch, value in enumerate(values, start=1) # Epochs are 1-indexed
+    ])
