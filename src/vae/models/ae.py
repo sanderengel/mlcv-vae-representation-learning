@@ -26,6 +26,9 @@ class AE(BaseAutoencoder):
         x_logits = self.decode(z)
         return x_logits
 
+    def latents(self, x: torch.Tensor) -> dict[str, torch.Tensor]:
+        return {"z": self.encode(x)}
+
     def forward(self, x: torch.Tensor) -> dict:
         z = self.encode(x)
         x_logits = self.decode(z)

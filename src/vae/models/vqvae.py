@@ -74,6 +74,11 @@ class VQVAE(BaseAutoencoder):
         x_logits = self.decode(z_q)
         return x_logits
 
+    def latents(self, x: torch.Tensor) -> dict[str, torch.Tensor]:
+        z_e = self.encode(x)
+        _, indices = self.quantizer.quantize(z_e)
+        return {"indices": indices}
+
     def forward(self, x: torch.Tensor) -> dict:
         z_e = self.encode(x)
         z_q, indices, codebook_loss, commitment_loss = self.quantizer(z_e)

@@ -35,6 +35,10 @@ class VAE(BaseAutoencoder):
         x_logits = self.decode(mu)
         return x_logits
 
+    def latents(self, x: torch.Tensor) -> dict[str, torch.Tensor]:
+        mu, logvar = self.encode(x)
+        return {"mu": mu, "logvar": logvar}
+
     def forward(self, x: torch.Tensor) -> dict:
         mu, logvar = self.encode(x)
         z = self._reparameterize(mu, logvar)
