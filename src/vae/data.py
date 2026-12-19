@@ -15,7 +15,8 @@ def get_dataloaders(
     val_size: int = 5000,
     data_dir: str | Path = "data",
     num_workers: int = 0,
-    seed: int = 0
+    seed: int = 0,
+    shuffle_train: bool = True
 ) -> tuple[DataLoader, DataLoader, DataLoader, dict]:
     """Return loaders for train, val, and test and dataset info (in_channels, image_size)."""
     if name not in DATASETS:
@@ -32,7 +33,7 @@ def get_dataloaders(
     train, val = random_split(train_full, [len(train_full) - val_size, val_size], generator=generator)
 
     loader_kwargs = {"batch_size": batch_size, "num_workers": num_workers}
-    train_loader = DataLoader(train, shuffle=True, **loader_kwargs)
+    train_loader = DataLoader(train, shuffle=shuffle_train, **loader_kwargs)
     val_loader = DataLoader(val, shuffle=False, **loader_kwargs)
     test_loader = DataLoader(test, shuffle=False, **loader_kwargs)
 
