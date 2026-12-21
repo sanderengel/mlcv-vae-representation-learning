@@ -11,7 +11,7 @@ def iter_runs(runs_dir: str | Path) -> Iterator[tuple[Path, dict]]:
     for config_path in sorted(Path(runs_dir).glob("*/seed*/config.json")):
         run_dir = config_path.parent
         cfg = json.loads(config_path.read_text())
-        yield runs_dir, {
+        yield run_dir, {
             "run": run_dir.parent.name,
             "model": cfg["model"],
             "beta": cfg["model_kwargs"].get("beta", float("nan")), # Only for VAE, else NaN
