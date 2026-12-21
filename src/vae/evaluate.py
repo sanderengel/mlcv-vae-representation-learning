@@ -13,7 +13,7 @@ from vae.experiment import load_run
 from vae.loss import kl_per_dim
 from vae.models.base import BaseAutoencoder
 from vae.train import run_epoch
-from vae.utils import set_seed
+from vae.utils import set_seed, read_json
 
 
 @torch.no_grad()
@@ -65,7 +65,7 @@ def evaluate_run(
     if metrics_path.exists() and not overwrite:
         if verbose:
             print(f"Skipping '{run_dir}': already evaluated.")
-        return json.loads(metrics_path.read_text())
+        return read_json(metrics_path)
 
     eval_dir.mkdir(exist_ok=True)
     metrics_path.unlink(missing_ok=True) # An interrupted overwrite shouldn't look finished
