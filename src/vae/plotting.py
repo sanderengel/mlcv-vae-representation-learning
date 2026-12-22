@@ -98,3 +98,45 @@ def plot_seeds(
     sns.despine(fig=fig)
     plt.show()
     return fig
+
+
+def plot_vs_beta(
+    df: pd.DataFrame,
+    value: str,
+    hue: str | None = None,
+    references: dict[str, str] | None = None,
+    baselines: dict[str, float] | None = None,
+    ylabel: str | None = None,
+    title: str | None = None
+):
+    """
+    Plot a per-run value vs. beta for the VAEs: mean over seeds with min-max band, one line per hue level.
+    references are drawn as horizontal mean lines with min-max bands, baselines as dotted lines.
+    """
+    if references is None:
+        references = {"ae": "AE", "vqvae": "VQ-VAE"}
+
+    vae = df[df["model"] == "vae"]
+    n_lines = vae[hue].nunique() if hue else 1
+    colors = sns.color_palette()
+
+    fig, ax = plt.subplots(figsize=(3.3, 2.2))
+    sns.lineplot(
+        data=vae, x="beta", y=value, hue=hue, errorbar=("pi", 100), # pi 100 = min–max over seeds
+        marker="o", markersize=4, linewidth=1.5, ax=ax, **({} if hue else {"label": "VAE"})
+    )
+    for (model, label), color in zip(references.items(), colors[n_lines:]):
+        values = df.loc[df["model"] == model, value]
+        ax.axhline(values.mean(), color=color, linestyle="--", linewidth=1.5, label=label)
+        ax.axhspan(values.min(), values.max(), color=color, alpha=0.15, linewidth=0)
+    for label, baseline in (baselines or {}).items():
+        ax.axhline(baseline, color="0.4", linestyle=":", linewidth=1.5, label=label)
+
+    betas = sorted(vae["beta"].unique())
+    ax.set_xscale("log", base=2)
+    ax.set_xticks(betas, labels=[f"{beta:g}" for beta in betas])
+    ax.set(xlabel=r"$\beta$", ylabel=ylabel or value.capitalize(), title=title)
+    ax.legend(frameon=False, loc="center left", bbox_to_anchor=(1, 0.5))
+    sns.despine(fig=fig)
+    plt.show()
+    return fig
