@@ -1,8 +1,21 @@
 import numpy as np
+import pandas as pd
 from pathlib import Path
+
+from sklearn.decomposition import PCA
+from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
+from sklearn.pipeline import Pipeline, make_pipeline
 
 from vae import config
 from vae.experiment import load_run
+from vae.analysis import iter_runs
+
+# Features to score per model type
+FEATURES = {
+    "ae": {"z": False},
+    "vae": {"mu": False, "z": True},
+    "vqvae": {"z_q (PCA-16)": False}
+}
 
 
 def load_features(
@@ -35,3 +48,42 @@ def load_features(
         X = codebook[latents["indices"]].reshape(len(labels), -1) # (N, 7, 7, D) -> (N, 7*7*D)
 
     return X, labels
+
+
+def fit_lda(X: np.ndarray, y: np.ndarray, max_dim: int = config.LATENT_DIM) -> Pipeline:
+    """Fit LDA on features X (N, D) with labels y (N,), after PCA to max_dim if D is larger."""
+    steps = [LinearDiscriminantAnalysis()]
+    if X.shape[1] > max_dim:
+        steps.insert(0, PCA(max_dim, svd_solver="covariance_eigh")) # Exact (unlike the default for large D)
+    return make_pipeline(*steps).fit(X, y)
+
+
+def fisher_ratio(X: np.ndarray, y: np.ndarray) -> float:
+    """Ratio of between-class to within-class scatter, tr(B) / tr(W), of X (N, D) with labels y (N,)."""
+    class_means = pd.DataFrame(X).groupby(y).transform("mean").to_numpy() # (N, D), mean of each row's class
+    between = ((class_means - X.mean(axis=0)) ** 2).sum()
+    within = ((X - class_means) ** 2).sum()
+    return float(between / within)
+
+
+def lda_scores(
+    train: tuple[np.ndarray, np.ndarray],
+    test: tuple[np.ndarray, np.ndarray]
+) -> dict[str, float]:
+    """Fit LDA on train (X, y) and return accuracy and Fisher ratio of the projected test (X, y)."""
+    lda = fit_lda(*train)
+    X, y = test
+    return {"accuracy": lda.score(X, y), "fisher": fisher_ratio(lda.transform(X), y)}
+
+
+def class_separability(runs_dir: str | Path) -> pd.DataFrame:
+    """Score how well LDA separates the classes in each run's latent space, one row per run and feature type."""
+    return pd.DataFrame([
+        {
+            **info,
+            "features": name,
+            **lda_scores(*(load_features(run_dir, split, sample=sample) for split in ("train", "test")))
+        }
+        for run_dir, info in iter_runs(runs_dir)
+        for name, sample in FEATURES[info["model"]].items()
+    ])
