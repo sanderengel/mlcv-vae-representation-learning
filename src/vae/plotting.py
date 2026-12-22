@@ -22,6 +22,13 @@ def plot_history(history: dict, title: str | None = None):
     return g
 
 
+def _late_ylim(df: pd.DataFrame, ylim_from: int) -> tuple[float, float]:
+    """Return y-limits covering all values from epoch ylim_from on (with 5% padding)."""
+    late = df.loc[df["epoch"] >= ylim_from, "value"]
+    pad = 0.05 * (late.max() - late.min())
+    return late.min() - pad, late.max() + pad
+
+
 def plot_convergence(
     histories: pd.DataFrame,
     run: str,
@@ -35,9 +42,7 @@ def plot_convergence(
     """
     df = histories[(histories["run"] == run) & (histories["component"] == component)]
 
-    late = df.loc[df["epoch"] >= ylim_from, "value"] # Band extent, since the band is min–max over seeds
-    pad = 0.05 * (late.max() - late.min())
-    ylim = (late.min() - pad, late.max() + pad)
+    ylim = _late_ylim(df, ylim_from)
 
     fig, ax = plt.subplots(figsize=(3.3, 2.2))
     sns.lineplot(
