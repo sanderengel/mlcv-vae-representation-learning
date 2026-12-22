@@ -1,6 +1,7 @@
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
+from collections.abc import Sequence
 
 from vae.utils import history_to_df
 
@@ -62,5 +63,38 @@ def plot_convergence(
     if lines:
         ax.text(0.98, 0.98, "\n".join(lines), transform=ax.transAxes, ha="right", va="top", fontsize="small")
 
+    plt.show()
+    return fig
+
+
+def plot_seeds(
+    histories: pd.DataFrame,
+    run: str,
+    component: str,
+    split: str = "val",
+    highlight: Sequence[int] = (),
+    ylim_from: int = 2,
+    title: str | None = None
+):
+    """Plot one curve per seed for one run, component and split. Highlighted seeds are colored, the rest in grey."""
+    df = histories[
+        (histories["run"] == run) & (histories["component"] == component) & (histories["split"] == split)
+    ]
+    colors = dict(zip(highlight, sns.color_palette())) # Same color per seed across figures
+
+    fig, ax = plt.subplots(figsize=(3.3, 2.2))
+    for seed, seed_df in df.groupby("seed"):
+        if seed in colors:
+            ax.plot(seed_df["epoch"], seed_df["value"], color=colors[seed], linewidth=1.5, label=str(seed), zorder=3)
+        else:
+            ax.plot(seed_df["epoch"], seed_df["value"], color="0.75", linewidth=1, zorder=2)
+
+    ax.set(
+        ylim=_late_ylim(df, ylim_from), xlabel="Epoch", ylabel=component.capitalize(),
+        title=title or f"{run}, {split}"
+    )
+    if colors:
+        ax.legend(frameon=False)
+    sns.despine(fig=fig)
     plt.show()
     return fig
