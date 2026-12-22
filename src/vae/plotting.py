@@ -5,6 +5,8 @@ from collections.abc import Sequence
 
 from vae.utils import history_to_df
 
+FIGSIZE = (3.5, 2.5) # Fits one IEEE column
+
 
 def plot_history(history: dict, title: str | None = None):
     """Plot train/val curves for each loss component in history, one panel per component."""
@@ -45,7 +47,7 @@ def plot_convergence(
 
     ylim = _late_ylim(df, ylim_from)
 
-    fig, ax = plt.subplots(figsize=(3.3, 2.2))
+    fig, ax = plt.subplots(figsize=FIGSIZE)
     sns.lineplot(
         data=df, x="epoch", y="value", hue="split", errorbar=("pi", 100), # pi 100 = min–max over seeds
         linewidth=1.5, ax=ax
@@ -82,7 +84,7 @@ def plot_seeds(
     ]
     colors = dict(zip(highlight, sns.color_palette())) # Same color per seed across figures
 
-    fig, ax = plt.subplots(figsize=(3.3, 2.2))
+    fig, ax = plt.subplots(figsize=FIGSIZE)
     for seed, seed_df in df.groupby("seed"):
         if seed in colors:
             ax.plot(seed_df["epoch"], seed_df["value"], color=colors[seed], linewidth=1.5, label=str(seed), zorder=3)
@@ -120,7 +122,7 @@ def plot_vs_beta(
     n_lines = vae[hue].nunique() if hue else 1
     colors = sns.color_palette()
 
-    fig, ax = plt.subplots(figsize=(3.3, 2.2))
+    fig, ax = plt.subplots(figsize=FIGSIZE)
     sns.lineplot(
         data=vae, x="beta", y=value, hue=hue, errorbar=("pi", 100), # pi 100 = min–max over seeds
         marker="o", markersize=4, linewidth=1.5, ax=ax, **({} if hue else {"label": "VAE"})
@@ -136,7 +138,11 @@ def plot_vs_beta(
     ax.set_xscale("log", base=2)
     ax.set_xticks(betas, labels=[f"{beta:g}" for beta in betas])
     ax.set(xlabel=r"$\beta$", ylabel=ylabel or value.capitalize(), title=title)
-    ax.legend(frameon=False, loc="center left", bbox_to_anchor=(1, 0.5))
+    ax.tick_params(labelsize="small")
+    ax.legend(
+        frameon=False, fontsize="small", ncol=5, handlelength=1.5, columnspacing=1,
+        loc="upper center", bbox_to_anchor=(0.5, -0.25) # Below the x-axis label
+    )
     sns.despine(fig=fig)
     plt.show()
     return fig
