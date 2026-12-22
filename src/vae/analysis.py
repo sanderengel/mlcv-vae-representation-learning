@@ -62,3 +62,13 @@ def late_improvement(histories: pd.DataFrame, span: int = 10, window: int = 5) -
 
     before, after = window_mean(last - span), window_mean(last)
     return ((before - after) / before * 100).rename("improvement_pct").reset_index()
+
+
+def val_noise(histories: pd.DataFrame, component: str = "loss", skip: int = 10) -> pd.DataFrame:
+    """Std of relative epoch-to-epoch changes of a val component per run and seed, in percent, after the first skip epochs."""
+    val = histories[
+        (histories["split"] == "val") & (histories["component"] == component) & (histories["epoch"] > skip)
+    ].sort_values("epoch")
+    by_seed = val.groupby(["run", "seed"])["value"]
+    change = by_seed.diff() / by_seed.shift() * 100
+    return change.groupby([val["run"], val["seed"]]).std().rename("noise_pct").reset_index()
