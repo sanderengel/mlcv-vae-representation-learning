@@ -1,12 +1,14 @@
+import torch
 import numpy as np
 import pandas as pd
 from pathlib import Path
-
 from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.pipeline import Pipeline, make_pipeline
 
 from vae import config
+from vae.data import get_dataloaders
+from vae.evaluate import collect
 from vae.experiment import load_run
 from vae.analysis import iter_runs
 
@@ -48,6 +50,19 @@ def load_features(
         X = codebook[latents["indices"]].reshape(len(labels), -1) # (N, 7, 7, D) -> (N, 7*7*D)
 
     return X, labels
+
+
+def load_pixels(data_dir: str | Path) -> tuple[tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray]]:
+    """Load raw pixels (N, 784) with labels (N,) for train and test, with rows matching the cached latents."""
+    train_loader, _, test_loader, _ = get_dataloaders(
+        data_dir=data_dir, seed=config.SPLIT_SEED, shuffle_train=False
+    )
+
+    def pixels(loader: torch.utils.data.DataLoader) -> tuple[np.ndarray, np.ndarray]:
+        out = collect(lambda x: {"pixels": x.flatten(1)}, loader, torch.device("cpu"))
+        return out["pixels"], out["labels"]
+
+    return pixels(train_loader), pixels(test_loader)
 
 
 def fit_lda(X: np.ndarray, y: np.ndarray, max_dim: int = config.LATENT_DIM) -> Pipeline:
