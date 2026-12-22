@@ -72,3 +72,23 @@ def val_noise(histories: pd.DataFrame, component: str = "loss", skip: int = 10) 
     by_seed = val.groupby(["run", "seed"])["value"]
     change = by_seed.diff() / by_seed.shift() * 100
     return change.groupby([val["run"], val["seed"]]).std().rename("noise_pct").reset_index()
+
+
+def val_test_gap(metrics: pd.DataFrame) -> pd.DataFrame:
+    """Test minus best-epoch val loss per run and seed, split into reconstruction and the remaining (regularization) terms."""
+    return metrics[["run", "seed"]].assign(
+        gap_loss=metrics["test_loss"] - metrics["val_loss"],
+        gap_recon=metrics["test_recon"] - metrics["val_recon"]
+    # beta * KL (VAE), VQ terms (VQ-VAE), 0 (AE)
+    ).assign(gap_reg=lambda df: df["gap_loss"] - df["gap_recon"])
+
+
+def selection_bias(histories: pd.DataFrame, metrics: pd.DataFrame, half_window: int = 2) -> pd.DataFrame:
+    """Mean val loss over the epochs within half_window of the best epoch minus the best val loss, per run and seed."""
+    val = histories[(histories["split"] == "val") & (histories["component"] == "loss")]
+    val = val.merge(metrics[["run", "seed", "best_epoch"]], on=["run", "seed"])
+    near = val[(val["epoch"] - val["best_epoch"]).abs() <= half_window]
+
+    near_mean = near.groupby(["run", "seed"])["value"].mean()
+    best = metrics.set_index(["run", "seed"])["val_loss"]
+    return (near_mean - best).rename("selection_bias").reset_index()
