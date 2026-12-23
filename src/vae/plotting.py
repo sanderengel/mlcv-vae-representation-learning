@@ -6,6 +6,7 @@ from collections.abc import Sequence
 from vae.utils import history_to_df
 
 FIGSIZE = (3.5, 2.5) # Fits one IEEE column
+REFERENCE_COLORS = {"ae": "C2", "vqvae": "C3"}
 
 # Style for report figures (IEEE captions are 8 pt)
 plt.rcParams.update({
@@ -141,15 +142,14 @@ def plot_vs_beta(
         references = {"ae": "AE", "vqvae": "VQ-VAE"}
 
     vae = df[df["model"] == "vae"]
-    n_lines = vae[hue].nunique() if hue else 1
-    colors = sns.color_palette()
 
     fig, ax = plt.subplots(figsize=FIGSIZE)
     sns.lineplot(
         data=vae, x="beta", y=value, hue=hue, errorbar=("pi", 100), # pi 100 = min–max over seeds
         marker="o", ax=ax, **({} if hue else {"label": "VAE"})
     )
-    for (model, label), color in zip(references.items(), colors[n_lines:]):
+    for model, label in references.items():
+        color = REFERENCE_COLORS[model]
         values = df.loc[df["model"] == model, value]
         ax.axhline(values.mean(), color=color, linestyle="--", label=label)
         ax.axhspan(values.min(), values.max(), color=color, alpha=0.15, linewidth=0)
