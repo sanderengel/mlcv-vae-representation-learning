@@ -125,6 +125,12 @@ def _legend_below(ax: plt.Axes, ncol: int, title: str | None = None) -> None:
     )
 
 
+def _reference_line(ax: plt.Axes, values: pd.Series, color: str, label: str) -> None:
+    """Horizontal line at the mean of values with a min-max band."""
+    ax.axhline(values.mean(), color=color, linestyle="--", label=label)
+    ax.axhspan(values.min(), values.max(), color=color, alpha=0.15, linewidth=0)
+
+
 def plot_vs_beta(
     df: pd.DataFrame,
     value: str,
@@ -149,10 +155,7 @@ def plot_vs_beta(
         marker="o", ax=ax, **({} if hue else {"label": "VAE"})
     )
     for model, label in references.items():
-        color = REFERENCE_COLORS[model]
-        values = df.loc[df["model"] == model, value]
-        ax.axhline(values.mean(), color=color, linestyle="--", label=label)
-        ax.axhspan(values.min(), values.max(), color=color, alpha=0.15, linewidth=0)
+        _reference_line(ax, df.loc[df["model"] == model, value], REFERENCE_COLORS[model], label)
     for label, baseline in (baselines or {}).items():
         ax.axhline(baseline, color="0.4", linestyle=":", label=label)
 
