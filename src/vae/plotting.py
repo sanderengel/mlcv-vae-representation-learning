@@ -238,3 +238,36 @@ def plot_runs(df: pd.DataFrame, x: str, y: str, xlabel: str | None = None, ylabe
     sns.despine(fig=fig)
     plt.show()
     return fig
+
+
+def plot_rate_distortion(df: pd.DataFrame, capacity: float):
+    """
+    Plot rate (bits, log scale) vs. test BCE, one point per run, with a line through the VAE means per beta.
+    The AE has no rate and is drawn as a horizontal line, the VQ-VAE capacity (bits) as a vertical line.
+    """
+    ae, vae, vqvae = (df[df["model"] == model] for model in ("ae", "vae", "vqvae"))
+    means = vae.groupby("beta")[["rate_bits", "test_recon"]].mean()
+    points = {"s": 8, "alpha": 0.4, "linewidths": 0}
+    vq_color = REFERENCE_COLORS["vqvae"]
+
+    fig, ax = plt.subplots(figsize=FIGSIZE)
+    ax.plot(means["rate_bits"], means["test_recon"], color="C0", marker="o", label="VAE")
+    ax.scatter(vae["rate_bits"], vae["test_recon"], color="C0", **points)
+    ax.scatter(vqvae["rate_bits"], vqvae["test_recon"], color=vq_color, label="VQ-VAE", **points)
+    ax.axvline(capacity, color=vq_color, linestyle=":", label="VQ-VAE capacity")
+    _reference_line(ax, ae["test_recon"], REFERENCE_COLORS["ae"], "AE")
+
+    for beta, row in means.iterrows():
+        ax.annotate(
+            rf"$\beta$ = {beta:g}", (row["rate_bits"], row["test_recon"]), xytext=(3, 3),
+            textcoords="offset points", rotation=45, rotation_mode="anchor", fontsize="small"
+        )
+
+    ax.set_xscale("log", base=2)
+    ax.xaxis.set_major_formatter("{x:g}")
+    ax.set(xlabel="Rate (bits)", ylabel="BCE (nats)")
+    ax.tick_params(labelsize="small")
+    _legend_below(ax, ncol=4)
+    sns.despine(fig=fig)
+    plt.show()
+    return fig
