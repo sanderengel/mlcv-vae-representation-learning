@@ -98,3 +98,17 @@ def class_separability(runs_dir: str | Path) -> pd.DataFrame:
         for run_dir, info in iter_runs(runs_dir)
         for name, sample in FEATURES[info["model"]].items()
     ])
+
+
+def lda_projection(
+    run_dir: str | Path,
+    sample: bool = False,
+    n_points: int = 2000,
+    seed: int = config.SEED
+) -> pd.DataFrame:
+    """Project n_points random test images onto th first two LDA directions, fitted on the full train set."""
+    lda = fit_lda(*load_features(run_dir, "train", sample=sample))
+    X, y = load_features(run_dir, "test", sample=sample)
+    rows = np.random.default_rng(seed).choice(len(y), n_points, replace=False) # Same images for every run
+    Z = lda.transform(X[rows])
+    return pd.DataFrame({"ld1": Z[:, 0], "ld2": Z[:, 1], "label": y[rows]})

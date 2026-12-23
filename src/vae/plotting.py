@@ -146,3 +146,36 @@ def plot_vs_beta(
     sns.despine(fig=fig)
     plt.show()
     return fig
+
+
+def plot_projections(
+    panels: dict[str, pd.DataFrame],
+    class_names: Sequence[str],
+    ncols: int = 4,
+    share_axes: bool = False
+):
+    """Scatter 2-D LDA projections colored by class with one panel per entry."""
+    nrows = -(-len(panels) // ncols) # Round up
+    fig, axes = plt.subplots(
+        nrows, ncols, figsize=(7.16, 1.8 * nrows + 0.5), # Full width of two-column IEEE page
+        sharex=share_axes, sharey=share_axes, squeeze=False, layout="constrained"
+    )
+    for ax, (title, df) in zip(axes.flat, panels.items()):
+        points = ax.scatter(
+            df["ld1"], df["ld2"], c=df["label"], cmap="tab10",
+            vmin=0, vmax=9, s=4, alpha=0.6, linewidths=0
+        )
+        ax.set_title(title, fontsize="medium")
+        ax.tick_params(labelsize="small")
+    for ax in axes.flat[len(panels):]:
+        ax.set_axis_off()
+
+    for ax in axes[-1]:
+        ax.set_xlabel("LD 1", fontsize="small")
+    for ax in axes[:, 0]:
+        ax.set_ylabel("LD 2", fontsize="small")
+    handles, _ = points.legend_elements(num=None) # One handle per class
+    fig.legend(handles, class_names, loc="outside lower center", ncol=5, frameon=False, fontsize="small")
+    sns.despine(fig=fig)
+    plt.show()
+    return fig
