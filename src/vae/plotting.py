@@ -102,6 +102,14 @@ def plot_seeds(
     return fig
 
 
+def _legend_below(ax: plt.Axes, ncol: int, title: str | None = None) -> None:
+    """Compact legend below the x-axis label."""
+    ax.legend(
+        title=title, frameon=False, fontsize="small", ncol=ncol, handlelegend=1.5,
+        columnspacing=1, loc="upper center", bbox_to_anchor=(0.5, -0.25)
+    )
+
+
 def plot_vs_beta(
     df: pd.DataFrame,
     value: str,
@@ -139,10 +147,7 @@ def plot_vs_beta(
     ax.set_xticks(betas, labels=[f"{beta:g}" for beta in betas])
     ax.set(xlabel=r"$\beta$", ylabel=ylabel or value.capitalize(), title=title)
     ax.tick_params(labelsize="small")
-    ax.legend(
-        frameon=False, fontsize="small", ncol=5, handlelength=1.5, columnspacing=1,
-        loc="upper center", bbox_to_anchor=(0.5, -0.25) # Below the x-axis label
-    )
+    _legend_below(ax, ncol=5)
     sns.despine(fig=fig)
     plt.show()
     return fig
