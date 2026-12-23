@@ -1,3 +1,4 @@
+import torch
 import pandas as pd
 import seaborn as sns
 import matplotlib.pyplot as plt
@@ -269,5 +270,27 @@ def plot_rate_distortion(df: pd.DataFrame, capacity: float):
     ax.tick_params(labelsize="small")
     _legend_below(ax, ncol=4)
     sns.despine(fig=fig)
+    plt.show()
+    return fig
+
+
+def plot_reconstructions(images: dict[str, torch.Tensor], class_names: Sequence[str]):
+    """Plot a grid of grayscale images with one row per entry (N, 1, H, W) and one column per class."""
+    nrows, ncols = len(images), len(class_names)
+    fig, axes = plt.subplots(
+        nrows, ncols, figsize=(7.16, 0.66 * nrows + 0.2), # Full width of two-column IEEE page
+        squeeze=False, layout="constrained"
+    )
+    fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01, wspace=0, hspace=0)
+
+    for row, (label, batch) in zip(axes, images.items()):
+        for ax, image in zip(row, batch):
+            ax.imshow(image[0], cmap="gray", vmin=0, vmax=1)
+            ax.set(xticks=[], yticks=[])
+        row[0].set_ylabel(label, rotation=0, ha="right", va="center")
+    for ax, name in zip(axes[0], class_names):
+        ax.set_title(name, fontsize="small")
+
+    sns.despine(fig=fig, left=True, bottom=True)
     plt.show()
     return fig
