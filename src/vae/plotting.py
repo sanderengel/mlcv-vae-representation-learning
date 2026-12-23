@@ -120,7 +120,7 @@ def _legend_below(ax: plt.Axes, ncol: int, title: str | None = None) -> None:
     """Compact legend below the x-axis label."""
     ax.legend(
         title=title, frameon=False, fontsize="small", ncol=ncol, handlelength=1.5,
-        columnspacing=1, loc="upper center", bbox_to_anchor=(0.5, -0.25)
+        columnspacing=1, loc="upper center", bbox_to_anchor=(0.5, -0.17)
     )
 
 
