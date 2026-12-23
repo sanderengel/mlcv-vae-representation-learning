@@ -184,3 +184,40 @@ def plot_projections(
     sns.despine(fig=fig)
     plt.show()
     return fig
+
+
+def plot_kl_per_dim(metrics: pd.DataFrame, threshold: float = 0.01):
+    """Plot the KL of each latent dimension, sorted within each run and averaged over seeds, one line per beta."""
+    vae = metrics[metrics["model"] == "vae"].sort_values("beta")
+    df = pd.DataFrame([
+        {"beta": f"{beta:g}", "rank": rank, "kl": kl}
+        for beta, dims in zip(vae["beta"], vae["kl_per_dim"])
+        for rank, kl in enumerate(sorted(dims, reverse=True), start=1)
+    ])
+
+    fig, ax = plt.subplots(figsize=FIGSIZE)
+    sns.lineplot(
+        data=df, x="rank", y="kl", hue="beta", palette="crest", errorbar=None,
+        marker="o", markersize=4, linewidth=1.5, ax=ax
+    )
+    ax.axhline(threshold, color="0.4", linestyle=":", linewidth=1.5)
+    ax.set(yscale="log", xlabel="Dimension (sorted by KL)", ylabel="KL (nats)")
+    ax.tick_params(labelsize="small")
+    _legend_below(ax, ncol=4, title=r"$\beta$")
+    sns.despine(fig=fig)
+    plt.show()
+    return fig
+
+
+def plot_runs(df: pd.DataFrame, x: str, y: str, xlabel: str | None = None, ylabel: str | None = None, title: str | None = None):
+    """Scatter one per-run value against another, one point per run, colored by beta."""
+    df = df.sort_values("beta").assign(beta=lambda d: d["beta"].map("{:g}".format))
+
+    fig, ax = plt.subplots(figsize=FIGSIZE)
+    sns.scatterplot(data=df, x=x, y=y, hue="beta", palette="crest", s=20, ax=ax)
+    ax.set(xlabel=xlabel or x, ylabel=ylabel or y, title=title)
+    ax.tick_params(labelsize="small")
+    _legend_below(ax, ncol=4, title=r"$\beta$")
+    sns.despine(fig=fig)
+    plt.show()
+    return fig
