@@ -73,22 +73,18 @@ def fit_lda(X: np.ndarray, y: np.ndarray, max_dim: int = config.LATENT_DIM) -> P
     return make_pipeline(*steps).fit(X, y)
 
 
-def fisher_ratio(X: np.ndarray, y: np.ndarray) -> float:
-    """Ratio of between-class to within-class scatter, tr(B) / tr(W), of X (N, D) with labels y (N,)."""
-    class_means = pd.DataFrame(X).groupby(y).transform("mean").to_numpy() # (N, D), mean of each row's class
-    between = ((class_means - X.mean(axis=0)) ** 2).sum()
-    within = ((X - class_means) ** 2).sum()
-    return float(between / within)
-
-
 def lda_scores(
     train: tuple[np.ndarray, np.ndarray],
     test: tuple[np.ndarray, np.ndarray]
-) -> dict[str, float]:
-    """Fit LDA on train (X, y) and return accuracy and Fisher ratio of the projected test (X, y)."""
+) -> dict[str, float | list[float]]:
+    """Fit LDA on train (X, y) and return overall accuracy and accuracy per class (in label order) on test (X, y)."""
     lda = fit_lda(*train)
     X, y = test
-    return {"accuracy": lda.score(X, y), "fisher": fisher_ratio(lda.transform(X), y)}
+    correct = lda.predict(X) == y
+    return {
+        "accuracy": float(correct.mean()),
+        "class_accuracy": [float(correct[y == label].mean()) for label in np.unique(y)]
+    }
 
 
 def class_separability(runs_dir: str | Path) -> pd.DataFrame:
