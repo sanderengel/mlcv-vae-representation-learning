@@ -1,9 +1,11 @@
+import torch
 import numpy as np
 import pandas as pd
 from collections.abc import Iterator
 from pathlib import Path
 
 from vae.utils import history_to_df, read_json
+from vae.experiment import load_run
 
 
 def iter_runs(runs_dir: str | Path) -> Iterator[tuple[Path, dict]]:
@@ -114,3 +116,16 @@ def latent_rate(metrics: pd.DataFrame, n_positions: int = 49) -> pd.DataFrame:
         rate_nats=rate_nats,
         rate_bits=rate_nats / np.log(2)
     )
+
+
+@torch.no_grad()
+def reconstruct_images(run_dirs: dict[str, Path], x: torch.Tensor) -> dict[str, torch.Tensor]:
+    """
+    Return images x (B, C, H, W) and their deterministic reconstructions 
+    by each run as pixel values in [0, 1].
+    """
+    images = {"Original": x}
+    for label, run_dir in run_dirs.items():
+        model, _, _ = load_run(run_dir)
+        images[label] = torch.sigmoid(model.reconstruct(x)) # Logits to pixel values
+    return images
