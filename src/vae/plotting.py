@@ -7,6 +7,20 @@ from vae.utils import history_to_df
 
 FIGSIZE = (3.5, 2.5) # Fits one IEEE column
 
+# Style for report figures (IEEE captions are 8 pt)
+plt.rcParams.update({
+    "font.size": 8,
+    "axes.titlesize": "medium",
+    "axes.labelsize": "medium",
+    "axes.linewidth": 0.6,
+    "xtick.major.width": 0.6,
+    "ytick.major.width": 0.6,
+    "xtick.major.size": 2.5,
+    "ytick.major.size": 2.5,
+    "lines.linewidth": 1,
+    "lines.markersize": 3
+})
+
 
 def plot_history(history: dict, title: str | None = None):
     """Plot train/val curves for each loss component in history, one panel per component."""
@@ -50,7 +64,7 @@ def plot_convergence(
     fig, ax = plt.subplots(figsize=FIGSIZE)
     sns.lineplot(
         data=df, x="epoch", y="value", hue="split", errorbar=("pi", 100), # pi 100 = min–max over seeds
-        linewidth=1.5, ax=ax
+        ax=ax
     )
     ax.set(ylim=ylim, xlabel="Epoch", ylabel=component.capitalize(), title=title or run)
     ax.legend(title=None, frameon=False, loc="center right")
@@ -87,9 +101,9 @@ def plot_seeds(
     fig, ax = plt.subplots(figsize=FIGSIZE)
     for seed, seed_df in df.groupby("seed"):
         if seed in colors:
-            ax.plot(seed_df["epoch"], seed_df["value"], color=colors[seed], linewidth=1.5, label=str(seed), zorder=3)
+            ax.plot(seed_df["epoch"], seed_df["value"], color=colors[seed], label=str(seed), zorder=3)
         else:
-            ax.plot(seed_df["epoch"], seed_df["value"], color="0.75", linewidth=1, zorder=2)
+            ax.plot(seed_df["epoch"], seed_df["value"], color="0.75", linewidth=0.75, zorder=2)
 
     ax.set(
         ylim=_late_ylim(df, ylim_from), xlabel="Epoch", ylabel=component.capitalize(),
@@ -133,14 +147,14 @@ def plot_vs_beta(
     fig, ax = plt.subplots(figsize=FIGSIZE)
     sns.lineplot(
         data=vae, x="beta", y=value, hue=hue, errorbar=("pi", 100), # pi 100 = min–max over seeds
-        marker="o", markersize=4, linewidth=1.5, ax=ax, **({} if hue else {"label": "VAE"})
+        marker="o", ax=ax, **({} if hue else {"label": "VAE"})
     )
     for (model, label), color in zip(references.items(), colors[n_lines:]):
         values = df.loc[df["model"] == model, value]
-        ax.axhline(values.mean(), color=color, linestyle="--", linewidth=1.5, label=label)
+        ax.axhline(values.mean(), color=color, linestyle="--", label=label)
         ax.axhspan(values.min(), values.max(), color=color, alpha=0.15, linewidth=0)
     for label, baseline in (baselines or {}).items():
-        ax.axhline(baseline, color="0.4", linestyle=":", linewidth=1.5, label=label)
+        ax.axhline(baseline, color="0.4", linestyle=":", label=label)
 
     betas = sorted(vae["beta"].unique())
     ax.set_xscale("log", base=2)
@@ -198,9 +212,9 @@ def plot_kl_per_dim(metrics: pd.DataFrame, threshold: float = 0.01):
     fig, ax = plt.subplots(figsize=FIGSIZE)
     sns.lineplot(
         data=df, x="rank", y="kl", hue="beta", palette="crest", errorbar=None,
-        marker="o", markersize=4, linewidth=1.5, ax=ax
+        marker="o", ax=ax
     )
-    ax.axhline(threshold, color="0.4", linestyle=":", linewidth=1.5)
+    ax.axhline(threshold, color="0.4", linestyle=":")
     ax.set(yscale="log", xlabel="Dimension (sorted by KL)", ylabel="KL (nats)")
     ax.tick_params(labelsize="small")
     _legend_below(ax, ncol=4, title=r"$\beta$")
