@@ -1,3 +1,4 @@
+import numpy as np
 import pandas as pd
 from collections.abc import Iterator
 from pathlib import Path
@@ -99,4 +100,17 @@ def active_units(metrics: pd.DataFrame, threshold: float = 0.01) -> pd.DataFrame
     vae = metrics[metrics["model"] == "vae"]
     return vae[["run", "model", "beta", "seed"]].assign(
         active_units=[sum(kl > threshold for kl in dims) for dims in vae["kl_per_dim"]]
+    )
+
+
+def latent_rate(metrics: pd.DataFrame, n_positions: int = 49) -> pd.DataFrame:
+    """
+    Upper bound on the information in the latent code per test image, in nats and bits, one row per run.
+    VAE: KL. VQ-VAE: entropy of the code distribution times n_positions (7x7 grid). AE: NaN (no defined rate).
+    """
+    vq_nats = n_positions * np.log(metrics["perplexity"]) # Perplexity = exp(entropy in nats)
+    rate_nats = metrics["test_kl"].fillna(vq_nats) # KL is NaN for all but the VAE
+    return metrics[["run", "model", "beta", "seed"]].assign(
+        rate_nats=rate_nats,
+        rate_bits=rate_nats / np.log(2)
     )
