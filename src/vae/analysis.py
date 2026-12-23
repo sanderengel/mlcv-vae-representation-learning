@@ -92,3 +92,11 @@ def selection_bias(histories: pd.DataFrame, metrics: pd.DataFrame, half_window: 
     near_mean = near.groupby(["run", "seed"])["value"].mean()
     best = metrics.set_index(["run", "seed"])["val_loss"]
     return (near_mean - best).rename("selection_bias").reset_index()
+
+
+def active_units(metrics: pd.DataFrame, threshold: float = 0.01) -> pd.DataFrame:
+    """Count latent dimensions with a mean KL above threshold in nats, one row per VAE run."""
+    vae = metrics[metrics["model"] == "vae"]
+    return vae[["run", "model", "beta", "seed"]].assign(
+        active_units=[sum(kl > threshold for kl in dims) for dims in vae["kl_per_dim"]]
+    )
