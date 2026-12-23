@@ -2,11 +2,13 @@ import torch
 import numpy as np
 import pandas as pd
 from pathlib import Path
+from collections.abc import Sequence
 from sklearn.decomposition import PCA
 from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.pipeline import Pipeline, make_pipeline
 
 from vae import config
+from vae.utils import read_json
 from vae.data import get_dataloaders
 from vae.evaluate import collect
 from vae.experiment import load_run
@@ -98,6 +100,31 @@ def class_separability(runs_dir: str | Path) -> pd.DataFrame:
         for run_dir, info in iter_runs(runs_dir)
         for name, sample in FEATURES[info["model"]].items()
     ])
+
+
+def active_dim_scores(runs_dir: str | Path, thresholds: Sequence[float] = (0.01,)) -> pd.DataFrame:
+    """
+    Score LDA on mu using only active (mean test KL > threshold) or only inactive dimensions.
+    One row per VAE run, threshold and subset. Empty subsets are left out.
+    """
+    rows = []
+    for run_dir, info in iter_runs(runs_dir):
+        if info["model"] != "vae":
+            continue
+        kl = np.array(read_json(run_dir / "eval" / "metrics.json")["kl_per_dim"])
+        (X_train, y_train), (X_test, y_test) = (load_features(run_dir, split) for split in ("train", "test"))
+        for threshold in thresholds:
+            active = kl > threshold
+            for name, dims in [("mu (active)", active), ("mu (inactive)", ~active)]:
+                if dims.any():
+                    rows.append({
+                        **info,
+                        "features": name,
+                        "threshold": threshold,
+                        "n_dims": int(dims.sum()),
+                        **lda_scores((X_train[:, dims], y_train), (X_test[:, dims], y_test))
+                    })
+    return pd.DataFrame(rows)
 
 
 def lda_projection(
