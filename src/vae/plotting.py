@@ -10,15 +10,15 @@ FIGSIZE = (3.5, 2.5) # Fits one IEEE column
 FULL_WIDTH = 7.16 # Full width of two-column IEEE page
 REFERENCE_COLORS = {"ae": "C2", "vqvae": "C3"}
 
-MODEL_LABELS = {"ae": "AE", "vae": "VAE", "vqvae": "VQ-VAE"}
-COMPONENT_LABELS = {"loss": "Loss", "recon": "BCE (nats)", "kl": "KL (nats)"}
+MODEL_LABELS = {"ae": "AE", "vae": r"$\beta$-VAE", "vqvae": "VQ-VAE"}
+COMPONENT_LABELS = {"loss": "Loss", "recon": r"$\mathcal{L}_{\mathrm{recon}}$ (nats)", "kl": "KL (nats)"}
 
-# Line style per latent feature type (mu in shades of blue)
+# Line style per latent feature type
 FEATURE_STYLES = {
-    "mu": {"label": r"$\mu$", "color": "C0"},
-    "z": {"label": r"$z$", "color": "C1"},
-    "mu (active)": {"label": r"$\mu$ (active)", "color": "#6baed6", "linestyle": "--"},
-    "mu (inactive)": {"label": r"$\mu$ (inactive)", "color": "#08306b", "linestyle": ":"}
+    "mu": {"label": r"$\boldsymbol{\mu}$", "color": "C0"},
+    "z": {"label": r"$\mathbf{z}$", "color": "C1"},
+    "mu (active)": {"label": r"$\boldsymbol{\mu}$ (active)", "color": "#6baed6", "linestyle": "--"},
+    "mu (inactive)": {"label": r"$\boldsymbol{\mu}$ (inactive)", "color": "#08306b", "linestyle": ":"}
 }
 
 # Style for report figures (IEEE captions are 8 pt)
@@ -58,7 +58,7 @@ def plot_history(history: dict, title: str | None = None):
 
 def beta_label(beta: float) -> str:
     """Return the display name of a beta value."""
-    return rf"$\beta$ = {beta:g}"
+    return rf"$\beta = {beta:g}$"
 
 
 def run_label(run: str) -> str:
@@ -248,7 +248,7 @@ def plot_kl_per_dim(metrics: pd.DataFrame, threshold: float = 0.01):
         marker="o", ax=ax
     )
     ax.axhline(threshold, color="0.4", linestyle=":")
-    ax.set(yscale="log", xlabel="Dimension (sorted by KL)", ylabel="KL (nats)")
+    ax.set(yscale="log", xlabel="Dimension (sorted by KL)", ylabel=r"$\mathrm{KL}_j$ (nats)")
     ax.tick_params(labelsize="small")
     _legend_below(ax, ncol=4)
     sns.despine(fig=fig)
@@ -281,7 +281,7 @@ def plot_rate_distortion(df: pd.DataFrame, capacity: float):
     vq_color = REFERENCE_COLORS["vqvae"]
 
     fig, ax = plt.subplots(figsize=FIGSIZE)
-    ax.plot(means["rate_bits"], means["test_recon"], color="C0", marker="o", label="VAE")
+    ax.plot(means["rate_bits"], means["test_recon"], color="C0", marker="o", label=MODEL_LABELS["vae"])
     ax.scatter(vae["rate_bits"], vae["test_recon"], color="C0", **points)
     ax.scatter(vqvae["rate_bits"], vqvae["test_recon"], color=vq_color, **points)
     ax.scatter([], [], color=vq_color, s=9, label="VQ-VAE") # Opaque legend marker
@@ -296,7 +296,7 @@ def plot_rate_distortion(df: pd.DataFrame, capacity: float):
 
     ax.set_xscale("log", base=2)
     ax.xaxis.set_major_formatter("{x:g}")
-    ax.set(xlabel="Rate (bits)", ylabel="BCE (nats)")
+    ax.set(xlabel="Rate (bits)", ylabel=COMPONENT_LABELS["recon"])
     ax.tick_params(labelsize="small")
     _legend_below(ax, ncol=4)
     sns.despine(fig=fig)
