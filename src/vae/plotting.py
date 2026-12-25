@@ -63,7 +63,7 @@ def plot_convergence(
     component: str = "loss",
     ylim_from: int = 2,
     title: str | None = None
-):
+) -> plt.Figure:
     """
     Plot train/val curves of one loss component for one run: mean over seeds with min–max band.
     The y-axis is scaled to epochs >= ylim_from; mean values of earlier epochs that fall above it are written at the top.
@@ -102,7 +102,7 @@ def plot_seeds(
     highlight: Sequence[int] = (),
     ylim_from: int = 2,
     title: str | None = None
-):
+) -> plt.Figure:
     """Plot one curve per seed for one run, component and split. Highlighted seeds are colored, the rest in grey."""
     df = histories[
         (histories["run"] == run) & (histories["component"] == component) & (histories["split"] == split)
@@ -152,7 +152,7 @@ def plot_vs_beta(
     baselines: dict[str, float] | None = None,
     ylabel: str | None = None,
     title: str | None = None
-):
+) -> plt.Figure:
     """
     Plot a per-run value vs. beta for the VAEs: mean over seeds with min-max band, one line per hue level.
     references are drawn as horizontal mean lines with min-max bands, baselines as dotted lines.
@@ -187,7 +187,7 @@ def plot_projections(
     class_names: Sequence[str],
     ncols: int = 4,
     share_axes: bool = False
-):
+) -> plt.Figure:
     """Scatter 2-D LDA projections colored by class with one panel per entry."""
     nrows = -(-len(panels) // ncols) # Round up
     fig, axes = plt.subplots(
@@ -215,7 +215,7 @@ def plot_projections(
     return fig
 
 
-def plot_kl_per_dim(metrics: pd.DataFrame, threshold: float = 0.01):
+def plot_kl_per_dim(metrics: pd.DataFrame, threshold: float = 0.01) -> plt.Figure:
     """Plot the KL of each latent dimension, sorted within each run and averaged over seeds, one line per beta."""
     vae = metrics[metrics["model"] == "vae"].sort_values("beta")
     df = pd.DataFrame([
@@ -238,7 +238,14 @@ def plot_kl_per_dim(metrics: pd.DataFrame, threshold: float = 0.01):
     return fig
 
 
-def plot_runs(df: pd.DataFrame, x: str, y: str, xlabel: str | None = None, ylabel: str | None = None, title: str | None = None):
+def plot_runs(
+    df: pd.DataFrame,
+    x: str,
+    y: str,
+    xlabel: str | None = None,
+    ylabel: str | None = None,
+    title: str | None = None
+) -> plt.Figure:
     """Scatter one per-run value against another, one point per run, colored by beta."""
     df = df.sort_values("beta").assign(beta=lambda d: d["beta"].map(beta_label))
 
@@ -252,7 +259,7 @@ def plot_runs(df: pd.DataFrame, x: str, y: str, xlabel: str | None = None, ylabe
     return fig
 
 
-def plot_rate_distortion(df: pd.DataFrame, capacity: float):
+def plot_rate_distortion(df: pd.DataFrame, capacity: float) -> plt.Figure:
     """
     Plot rate (bits, log scale) vs. test BCE, one point per run, with a line through the VAE means per beta.
     The AE has no rate and is drawn as a horizontal line, the VQ-VAE capacity (bits) as a vertical line.
@@ -286,7 +293,7 @@ def plot_rate_distortion(df: pd.DataFrame, capacity: float):
     return fig
 
 
-def plot_reconstructions(images: dict[str, torch.Tensor], class_names: Sequence[str]):
+def plot_reconstructions(images: dict[str, torch.Tensor], class_names: Sequence[str]) -> plt.Figure:
     """Plot a grid of grayscale images with one row per entry (N, 1, H, W) and one column per class."""
     nrows, ncols = len(images), len(class_names)
     fig, axes = plt.subplots(

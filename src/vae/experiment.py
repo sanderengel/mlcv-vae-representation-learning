@@ -6,6 +6,7 @@ from vae import config
 from vae.utils import set_seed
 from vae.io import read_json
 from vae.data import get_dataloaders
+from vae.models.base import BaseAutoencoder
 from vae.models.ae import AE
 from vae.models.vae import VAE
 from vae.models.vqvae import VQVAE
@@ -94,7 +95,7 @@ def run_experiment(
     return fit(model, train_loader, val_loader, run_dir=run_dir, lr=lr, n_epochs=n_epochs, verbose=verbose)
 
 
-def load_run(run_dir: str | Path, device: str = "cpu"):
+def load_run(run_dir: str | Path, device: str = "cpu") -> tuple[BaseAutoencoder, dict, dict]:
     """Rebuild a trained model and return it with its config and history."""
     run_dir = Path(run_dir)
     cfg = read_json(run_dir / "config.json")
