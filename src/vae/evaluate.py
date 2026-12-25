@@ -13,7 +13,8 @@ from vae.experiment import load_run
 from vae.loss import kl_per_dim
 from vae.models.base import BaseAutoencoder
 from vae.train import run_epoch
-from vae.utils import set_seed, read_json
+from vae.utils import set_seed
+from vae.io import read_json
 
 
 @torch.no_grad()

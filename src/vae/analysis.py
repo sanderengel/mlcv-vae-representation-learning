@@ -4,7 +4,8 @@ import pandas as pd
 from collections.abc import Iterator
 from pathlib import Path
 
-from vae.utils import history_to_df, read_json
+from vae.utils import history_to_df
+from vae.io import read_json
 from vae.experiment import load_run
 
 

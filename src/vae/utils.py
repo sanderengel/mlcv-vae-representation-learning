@@ -33,8 +33,3 @@ def history_to_df(history: dict) -> pd.DataFrame:
         for component, values in components.items()
         for epoch, value in enumerate(values, start=1) # Epochs are 1-indexed
     ])
-
-
-def read_json(path: str | Path) -> dict:
-    """Read a JSON file with an object at the top level."""
-    return json.loads(Path(path).read_text())

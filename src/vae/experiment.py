@@ -3,7 +3,8 @@ import torch
 from pathlib import Path
 
 from vae import config
-from vae.utils import set_seed, read_json
+from vae.utils import set_seed
+from vae.io import read_json
 from vae.data import get_dataloaders
 from vae.models.ae import AE
 from vae.models.vae import VAE

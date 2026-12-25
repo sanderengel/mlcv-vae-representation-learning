@@ -8,7 +8,7 @@ from sklearn.discriminant_analysis import LinearDiscriminantAnalysis
 from sklearn.pipeline import Pipeline, make_pipeline
 
 from vae import config
-from vae.utils import read_json
+from vae.io import read_json
 from vae.data import get_dataloaders
 from vae.evaluate import collect
 from vae.experiment import load_run
