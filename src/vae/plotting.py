@@ -10,6 +10,17 @@ FIGSIZE = (3.5, 2.5) # Fits one IEEE column
 FULL_WIDTH = 7.16 # Full width of two-column IEEE page
 REFERENCE_COLORS = {"ae": "C2", "vqvae": "C3"}
 
+MODEL_LABELS = {"ae": "AE", "vae": "VAE", "vqvae": "VQ-VAE"}
+COMPONENT_LABELS = {"loss": "Loss", "recon": "BCE (nats)", "kl": "KL (nats)"}
+
+# Line style per latent feature type (mu in shades of blue)
+FEATURE_STYLES = {
+    "mu": {"label": r"$\mu$", "color": "C0"},
+    "z": {"label": r"$z$", "color": "C1"},
+    "mu (active)": {"label": r"$\mu$ (active)", "color": "#6baed6", "linestyle": "--"},
+    "mu (inactive)": {"label": r"$\mu$ (inactive)", "color": "#08306b", "linestyle": ":"}
+}
+
 # Style for report figures (IEEE captions are 8 pt)
 plt.rcParams.update({
     "figure.constrained_layout.use": True, # Fit label and legends inside figure size
@@ -43,6 +54,12 @@ def plot_history(history: dict, title: str | None = None):
     return g
 
 
+def run_label(run: str) -> str:
+    """Return the display name of a run."""
+    model, _, beta = run.partition("_beta")
+    return MODEL_LABELS[model] + (rf", $\beta$ = {float(beta):g}" if beta else "")
+
+
 def _late_ylim(df: pd.DataFrame, ylim_from: int) -> tuple[float, float]:
     """Return y-limits covering all values from epoch ylim_from on (with 5% padding)."""
     late = df.loc[df["epoch"] >= ylim_from, "value"]
@@ -70,7 +87,7 @@ def plot_convergence(
         data=df, x="epoch", y="value", hue="split", errorbar=("pi", 100), # pi 100 = min–max over seeds
         ax=ax
     )
-    ax.set(ylim=ylim, xlabel="Epoch", ylabel=component.capitalize(), title=title or run)
+    ax.set(ylim=ylim, xlabel="Epoch", ylabel=COMPONENT_LABELS[component], title=title or run_label(run))
     ax.legend(title=None, frameon=False, loc="center right")
     sns.despine(fig=fig)
 
@@ -110,8 +127,8 @@ def plot_seeds(
             ax.plot(seed_df["epoch"], seed_df["value"], color="0.75", linewidth=0.75, zorder=2)
 
     ax.set(
-        ylim=_late_ylim(df, ylim_from), xlabel="Epoch", ylabel=component.capitalize(),
-        title=title or f"{run}, {split}"
+        ylim=_late_ylim(df, ylim_from), xlabel="Epoch", ylabel=COMPONENT_LABELS[component],
+        title=title or f"{run_label(run)} ({split})"
     )
     if colors:
         ax.legend(frameon=False)
@@ -141,7 +158,7 @@ def plot_vs_beta(
     df: pd.DataFrame,
     value: str,
     hue: str | None = None,
-    references: dict[str, str] | None = None,
+    references: Sequence[str] = ("ae", "vqvae"),
     baselines: dict[str, float] | None = None,
     ylabel: str | None = None,
     title: str | None = None
@@ -150,18 +167,18 @@ def plot_vs_beta(
     Plot a per-run value vs. beta for the VAEs: mean over seeds with min-max band, one line per hue level.
     references are drawn as horizontal mean lines with min-max bands, baselines as dotted lines.
     """
-    if references is None:
-        references = {"ae": "AE", "vqvae": "VQ-VAE"}
 
     vae = df[df["model"] == "vae"]
 
     fig, ax = plt.subplots(figsize=FIGSIZE)
-    sns.lineplot(
-        data=vae, x="beta", y=value, hue=hue, errorbar=("pi", 100), # pi 100 = min–max over seeds
-        marker="o", ax=ax, **({} if hue else {"label": "VAE"})
-    )
-    for model, label in references.items():
-        _reference_line(ax, df.loc[df["model"] == model, value], REFERENCE_COLORS[model], label)
+    for level, level_df in vae.groupby(hue, sort=False) if hue else [("vae", vae)]:
+        style = FEATURE_STYLES.get(level, {"label": MODEL_LABELS.get(level, level)})
+        sns.lineplot(
+            data=level_df, x="beta", y=value, errorbar=("pi", 100), # pi 100 = min–max over seeds
+            marker="o", ax=ax, **style
+        )
+    for model in references:
+        _reference_line(ax, df.loc[df["model"] == model, value], REFERENCE_COLORS[model], MODEL_LABELS[model])
     for label, baseline in (baselines or {}).items():
         ax.axhline(baseline, color="0.4", linestyle=":", label=label)
 
