@@ -40,7 +40,7 @@ def run_epoch(
 
             n_samples += B
 
-    # Average loss over all samples in the batch
+    # Average loss over all samples in the epoch
     averages = {component: total / n_samples for component, total in totals.items()}
     return averages
 

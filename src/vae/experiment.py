@@ -31,7 +31,7 @@ def is_finished(run_dir: str | Path) -> bool:
     if not (config_path.exists() and history_path.exists()):
         return False
     n_trained = len(read_json(history_path)["train"].get("loss", [])) # Empty if stopped in the first epoch
-    return n_trained == read_json(config_path)["n_epochs"]    
+    return n_trained == read_json(config_path)["n_epochs"]
 
 
 def run_experiment(

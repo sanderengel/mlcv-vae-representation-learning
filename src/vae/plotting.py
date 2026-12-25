@@ -157,7 +157,6 @@ def plot_vs_beta(
     Plot a per-run value vs. beta for the VAEs: mean over seeds with min-max band, one line per hue level.
     references are drawn as horizontal mean lines with min-max bands, baselines as dotted lines.
     """
-
     vae = df[df["model"] == "vae"]
 
     fig, ax = plt.subplots(figsize=FIGSIZE)
