@@ -97,10 +97,11 @@ def fit(
     except KeyboardInterrupt:
         if verbose:
             print("Training interrupted.")
+        raise
     except Exception:
         if verbose:
             print("Training failed.")
-            raise
+        raise
     else:
         if verbose:
             print("Finished training.")
