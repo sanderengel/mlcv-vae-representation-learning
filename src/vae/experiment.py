@@ -23,6 +23,17 @@ MODEL_DEFAULTS = {
 }
 
 
+def is_finished(run_dir: str | Path) -> bool:
+    """Return whether a run was trained for all epochs in its config."""
+    run_dir = Path(run_dir)
+    config_path = run_dir / "config.json"
+    history_path = run_dir / "history.json"
+    if not (config_path.exists() and history_path.exists()):
+        return False
+    n_trained = len(read_json(history_path)["train"].get("loss", [])) # Empty if stopped in the first epoch
+    return n_trained == read_json(config_path)["n_epochs"]    
+
+
 def run_experiment(
     model_name: str,
     run_name: str,
@@ -41,7 +52,7 @@ def run_experiment(
         raise ValueError(f"Unknown model '{model_name}'. Supported models are {list(MODELS)}")
 
     run_dir = Path(runs_dir) / run_name
-    if run_dir.exists() and not overwrite:
+    if is_finished(run_dir) and not overwrite:
         if verbose:
             print(f"Skipping '{run_name}': loading existing run from '{run_dir}'.")
         _, _, history = load_run(run_dir)
