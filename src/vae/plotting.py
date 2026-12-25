@@ -125,7 +125,7 @@ def _legend_below(ax: plt.Axes, ncol: int, title: str | None = None) -> None:
     handles, labels = ax.get_legend_handles_labels()
     if ax.get_legend():
         ax.get_legend().remove()
-    ax.legend(
+    ax.figure.legend(
         handles, labels, title=title, frameon=False, fontsize="small", ncol=ncol, 
         handlelength=1.5, columnspacing=1, loc="outside lower center"
     )
