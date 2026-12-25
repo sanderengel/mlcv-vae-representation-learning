@@ -7,10 +7,12 @@ from collections.abc import Sequence
 from vae.utils import history_to_df
 
 FIGSIZE = (3.5, 2.5) # Fits one IEEE column
+FULL_WIDTH = 7.16 # Full width of two-column IEEE page
 REFERENCE_COLORS = {"ae": "C2", "vqvae": "C3"}
 
 # Style for report figures (IEEE captions are 8 pt)
 plt.rcParams.update({
+    "figure.constrained_layout.use": True, # Fit label and legends inside figure size
     "font.size": 8,
     "axes.titlesize": "medium",
     "axes.labelsize": "medium",
@@ -119,10 +121,13 @@ def plot_seeds(
 
 
 def _legend_below(ax: plt.Axes, ncol: int, title: str | None = None) -> None:
-    """Compact legend below the x-axis label."""
+    """Replace the legend of ax with a compact one below the axes."""
+    handles, labels = ax.get_legend_handles_labels()
+    if ax.get_legend():
+        ax.get_legend().remove()
     ax.legend(
-        title=title, frameon=False, fontsize="small", ncol=ncol, handlelength=1.5,
-        columnspacing=1, loc="upper center", bbox_to_anchor=(0.5, -0.17)
+        handles, labels, title=title, frameon=False, fontsize="small", ncol=ncol, 
+        handlelength=1.5, columnspacing=1, loc="outside lower center"
     )
 
 
@@ -180,8 +185,8 @@ def plot_projections(
     """Scatter 2-D LDA projections colored by class with one panel per entry."""
     nrows = -(-len(panels) // ncols) # Round up
     fig, axes = plt.subplots(
-        nrows, ncols, figsize=(7.16, 1.8 * nrows + 0.5), # Full width of two-column IEEE page
-        sharex=share_axes, sharey=share_axes, squeeze=False, layout="constrained"
+        nrows, ncols, figsize=(FULL_WIDTH, 1.8 * nrows + 0.5), # Full width of two-column IEEE page
+        sharex=share_axes, sharey=share_axes, squeeze=False
     )
     for ax, (title, df) in zip(axes.flat, panels.items()):
         points = ax.scatter(
@@ -278,8 +283,7 @@ def plot_reconstructions(images: dict[str, torch.Tensor], class_names: Sequence[
     """Plot a grid of grayscale images with one row per entry (N, 1, H, W) and one column per class."""
     nrows, ncols = len(images), len(class_names)
     fig, axes = plt.subplots(
-        nrows, ncols, figsize=(7.16, 0.66 * nrows + 0.2), # Full width of two-column IEEE page
-        squeeze=False, layout="constrained"
+        nrows, ncols, figsize=(FULL_WIDTH, 0.66 * nrows + 0.2), squeeze=False
     )
     fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01, wspace=0, hspace=0)
 
