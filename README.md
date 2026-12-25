@@ -20,7 +20,7 @@ The number of active latent dimensions falls from 16 to about 4.
 
 Lines show means over 10 seeds, and bands show the range from minimum to maximum.
 
-Reconstruction also lose detail as $\beta$ increased:
+Reconstruction also lose detail as $\beta$ increases:
 
 <img src="docs/figures/reconstructions.png" width="800" alt="Test images and their reconstructions by each model">
 
