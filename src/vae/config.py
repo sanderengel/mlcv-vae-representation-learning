@@ -1,3 +1,6 @@
+from pathlib import Path
+
+
 HIDDEN_CHANNELS = (64, 128)
 
 NUM_RES_BLOCKS = 1
@@ -20,3 +23,8 @@ LATENT_DIM = 16
 NUM_EMBEDDINGS = 512
 EMBEDDING_DIM = 64
 COMMITMENT_COST = 0.25
+
+# Paths
+ROOT_DIR = Path(__file__).resolve().parents[2]
+PLOTS_DIR = ROOT_DIR / "plots" # Ignores
+FIGS_DIR = ROOT_DIR / "docs" / "figures" # Committed
