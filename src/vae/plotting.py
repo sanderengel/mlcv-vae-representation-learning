@@ -79,7 +79,7 @@ def plot_convergence(
         data=df, x="epoch", y="value", hue="split", errorbar=("pi", 100), # pi 100 = min–max over seeds
         ax=ax
     )
-    ax.set(ylim=ylim, xlabel="Epoch", ylabel=COMPONENT_LABELS[component], title=title or run_label(run))
+    ax.set(ylim=ylim, xlabel="Epoch", ylabel=COMPONENT_LABELS[component], title=title)
     ax.legend(title=None, frameon=False, loc="center right")
     sns.despine(fig=fig)
 
@@ -120,7 +120,7 @@ def plot_seeds(
 
     ax.set(
         ylim=_late_ylim(df, ylim_from), xlabel="Epoch", ylabel=COMPONENT_LABELS[component],
-        title=title or f"{run_label(run)} ({split})"
+        title=title
     )
     if colors:
         ax.legend(frameon=False)
