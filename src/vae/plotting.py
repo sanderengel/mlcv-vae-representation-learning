@@ -219,7 +219,7 @@ def plot_projections(
         ax.set_xlabel("LD 1", fontsize="small")
     for ax in axes[:, 0]:
         ax.set_ylabel("LD 2", fontsize="small")
-    handles, _ = points.legend_elements(num=None) # One handle per class
+    handles, _ = points.legend_elements(num=None, alpha=1, markersize=3) # One handle per class
     fig.legend(handles, class_names, loc="outside lower center", ncol=5, frameon=False, fontsize="small")
     sns.despine(fig=fig)
     plt.show()
@@ -276,7 +276,8 @@ def plot_rate_distortion(df: pd.DataFrame, capacity: float):
     fig, ax = plt.subplots(figsize=FIGSIZE)
     ax.plot(means["rate_bits"], means["test_recon"], color="C0", marker="o", label="VAE")
     ax.scatter(vae["rate_bits"], vae["test_recon"], color="C0", **points)
-    ax.scatter(vqvae["rate_bits"], vqvae["test_recon"], color=vq_color, label="VQ-VAE", **points)
+    ax.scatter(vqvae["rate_bits"], vqvae["test_recon"], color=vq_color, **points)
+    ax.scatter([], [], color=vq_color, s=9, label="VQ-VAE") # Opaque legend marker
     ax.axvline(capacity, color=vq_color, linestyle=":", label="VQ-VAE capacity")
     _reference_line(ax, ae["test_recon"], REFERENCE_COLORS["ae"], "AE")
 
