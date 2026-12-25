@@ -24,6 +24,8 @@ FEATURE_STYLES = {
 # Style for report figures (IEEE captions are 8 pt)
 plt.rcParams.update({
     "figure.constrained_layout.use": True, # Fit label and legends inside figure size
+    "font.family": "STIXGeneral",
+    "mathtext.fontset": "stix",
     "font.size": 8,
     "axes.titlesize": "medium",
     "axes.labelsize": "medium",
