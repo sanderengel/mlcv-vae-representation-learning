@@ -1,7 +1,6 @@
 data/
 plots/
 runs/
-figures/
 
 # Environment
 .venv
