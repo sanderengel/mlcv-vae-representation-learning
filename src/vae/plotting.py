@@ -35,7 +35,9 @@ plt.rcParams.update({
     "xtick.major.size": 2.5,
     "ytick.major.size": 2.5,
     "lines.linewidth": 1,
-    "lines.markersize": 3
+    "lines.markersize": 3,
+    "figure.constrained_layout.h_pad": 0.01,
+    "figure.constrained_layout.w_pad": 0.01,
 })
 
 
