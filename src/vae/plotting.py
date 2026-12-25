@@ -54,10 +54,15 @@ def plot_history(history: dict, title: str | None = None):
     return g
 
 
+def beta_label(beta: float) -> str:
+    """Return the display name of a beta value."""
+    return rf"$\beta$ = {beta:g}"
+
+
 def run_label(run: str) -> str:
     """Return the display name of a run."""
     model, _, beta = run.partition("_beta")
-    return MODEL_LABELS[model] + (rf", $\beta$ = {float(beta):g}" if beta else "")
+    return MODEL_LABELS[model] + (f", {beta_label(float(beta))}" if beta else "")
 
 
 def _late_ylim(df: pd.DataFrame, ylim_from: int) -> tuple[float, float]:
@@ -137,13 +142,13 @@ def plot_seeds(
     return fig
 
 
-def _legend_below(ax: plt.Axes, ncol: int, title: str | None = None) -> None:
+def _legend_below(ax: plt.Axes, ncol: int) -> None:
     """Replace the legend of ax with a compact one below the axes."""
     handles, labels = ax.get_legend_handles_labels()
     if ax.get_legend():
         ax.get_legend().remove()
     ax.figure.legend(
-        handles, labels, title=title, frameon=False, fontsize="small", ncol=ncol, 
+        handles, labels, frameon=False, fontsize="small", ncol=ncol, 
         handlelength=1.5, columnspacing=1, loc="outside lower center"
     )
 
@@ -230,7 +235,7 @@ def plot_kl_per_dim(metrics: pd.DataFrame, threshold: float = 0.01):
     """Plot the KL of each latent dimension, sorted within each run and averaged over seeds, one line per beta."""
     vae = metrics[metrics["model"] == "vae"].sort_values("beta")
     df = pd.DataFrame([
-        {"beta": f"{beta:g}", "rank": rank, "kl": kl}
+        {"beta": beta_label(beta), "rank": rank, "kl": kl}
         for beta, dims in zip(vae["beta"], vae["kl_per_dim"])
         for rank, kl in enumerate(sorted(dims, reverse=True), start=1)
     ])
@@ -243,7 +248,7 @@ def plot_kl_per_dim(metrics: pd.DataFrame, threshold: float = 0.01):
     ax.axhline(threshold, color="0.4", linestyle=":")
     ax.set(yscale="log", xlabel="Dimension (sorted by KL)", ylabel="KL (nats)")
     ax.tick_params(labelsize="small")
-    _legend_below(ax, ncol=4, title=r"$\beta$")
+    _legend_below(ax, ncol=4)
     sns.despine(fig=fig)
     plt.show()
     return fig
@@ -251,13 +256,13 @@ def plot_kl_per_dim(metrics: pd.DataFrame, threshold: float = 0.01):
 
 def plot_runs(df: pd.DataFrame, x: str, y: str, xlabel: str | None = None, ylabel: str | None = None, title: str | None = None):
     """Scatter one per-run value against another, one point per run, colored by beta."""
-    df = df.sort_values("beta").assign(beta=lambda d: d["beta"].map("{:g}".format))
+    df = df.sort_values("beta").assign(beta=lambda d: d["beta"].map(beta_label))
 
     fig, ax = plt.subplots(figsize=FIGSIZE)
     sns.scatterplot(data=df, x=x, y=y, hue="beta", palette="crest", s=20, ax=ax)
     ax.set(xlabel=xlabel or x, ylabel=ylabel or y, title=title)
     ax.tick_params(labelsize="small")
-    _legend_below(ax, ncol=4, title=r"$\beta$")
+    _legend_below(ax, ncol=4)
     sns.despine(fig=fig)
     plt.show()
     return fig
@@ -283,7 +288,7 @@ def plot_rate_distortion(df: pd.DataFrame, capacity: float):
 
     for beta, row in means.iterrows():
         ax.annotate(
-            rf"$\beta$ = {beta:g}", (row["rate_bits"], row["test_recon"]), xytext=(3, 3),
+            beta_label(beta), (row["rate_bits"], row["test_recon"]), xytext=(3, 3),
             textcoords="offset points", rotation=45, rotation_mode="anchor", fontsize="small"
         )
 
