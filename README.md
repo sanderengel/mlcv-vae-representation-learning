@@ -7,20 +7,20 @@ Sander Engel Thilo (saet@itu.dk)
 How does the KL weight $\beta$ shape the latent space of a variational autoencoder?
 We implement a convolutional autoencoder (AE), $\beta$-VAEs, and a VQ-VAE from scratch in PyTorch, and compare them on Fashion-MNIST.
 
-The $\beta$-VAEs is trained with $\beta \in \{\,0.125, 0.25, \dots, 8, 18\,\}$ (powers of two).
+The $\beta$-VAEs are trained with $\beta \in \{\,0.125, 0.25, \dots, 8, 16\,\}$ (powers of two).
 Each of the 10 configurations is trained with 10 seeds, giving 100 runs in total.
 
 ## Results
 
 We measure class structure as the test accuracy of linear discriminant analysis (LDA) on the latents.
-As $\beta$ increased from 0.125 to 16, the mean accuracy falls from 0.77 to 0.56 for the sampled latent $\mathbf{z}$, but only to 0.71 for the posterior mean $\boldsymbol{\mu}$.
+As $\beta$ increases from 0.125 to 16, the mean accuracy falls from 0.77 to 0.56 for the sampled latent $\mathbf{z}$, but only to 0.71 for the posterior mean $\boldsymbol{\mu}$.
 The number of active latent dimensions falls from 16 to about 4.
 
 <img src="docs/figures/separability_vs_beta.png" width="450" alt="LDA test accuracy vs. β">
 
 Lines show means over 10 seeds, and bands show the range from minimum to maximum.
 
-Reconstruction also lose detail as $\beta$ increases:
+Reconstruction also loses detail as $\beta$ increases:
 
 <img src="docs/figures/reconstructions.png" width="800" alt="Test images and their reconstructions by each model">
 
