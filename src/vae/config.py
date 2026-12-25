@@ -26,5 +26,5 @@ COMMITMENT_COST = 0.25
 
 # Paths
 ROOT_DIR = Path(__file__).resolve().parents[2]
-PLOTS_DIR = ROOT_DIR / "plots" # Ignores
+PLOTS_DIR = ROOT_DIR / "plots" # Ignored
 FIGS_DIR = ROOT_DIR / "docs" / "figures" # Committed
