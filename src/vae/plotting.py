@@ -188,12 +188,14 @@ def plot_projections(
     panels: dict[str, pd.DataFrame],
     class_names: Sequence[str],
     ncols: int = 4,
-    share_axes: bool = False
+    share_axes: bool = False,
+    width: float = FULL_WIDTH,
+    panel_height: float = 1.8
 ) -> plt.Figure:
     """Scatter 2-D LDA projections colored by class with one panel per entry."""
     nrows = -(-len(panels) // ncols) # Round up
     fig, axes = plt.subplots(
-        nrows, ncols, figsize=(FULL_WIDTH, 1.8 * nrows + 0.5), # Full width of two-column IEEE page
+        nrows, ncols, figsize=(width, panel_height * nrows + 0.5), # Full width of two-column IEEE page
         sharex=share_axes, sharey=share_axes, squeeze=False
     )
     for ax, (title, df) in zip(axes.flat, panels.items()):
@@ -211,7 +213,10 @@ def plot_projections(
     for ax in axes[:, 0]:
         ax.set_ylabel("LD 2", fontsize="small")
     handles, _ = points.legend_elements(num=None, alpha=1, markersize=3) # One handle per class
-    fig.legend(handles, class_names, loc="outside lower center", ncol=5, frameon=False, fontsize="small")
+    fig.legend(
+        handles, class_names, loc="outside lower center", ncol=5, frameon=False, fontsize="small",
+        handlelength=1, columnspacing=1
+    )
     sns.despine(fig=fig)
     plt.show()
     return fig
@@ -295,20 +300,33 @@ def plot_rate_distortion(df: pd.DataFrame, capacity: float) -> plt.Figure:
     return fig
 
 
-def plot_reconstructions(images: dict[str, torch.Tensor], class_names: Sequence[str]) -> plt.Figure:
-    """Plot a grid of grayscale images with one row per entry (N, 1, H, W) and one column per class."""
-    nrows, ncols = len(images), len(class_names)
-    fig, axes = plt.subplots(
-        nrows, ncols, figsize=(FULL_WIDTH, 0.66 * nrows + 0.2), squeeze=False
-    )
+def plot_reconstructions(
+    images: dict[str, torch.Tensor],
+    class_names: Sequence[str],
+    transpose: bool = False,
+    width: float = FULL_WIDTH,
+    cell_size: float = 0.66
+) -> plt.Figure:
+    """
+    Plot a grid of grayscale images with one row per entry (N, 1, H, W) and one column per class,
+    or the other way around if transpose is True.
+    """
+    grid = torch.stack(list(images.values())) # (entries, classes, 1, H, W)
+    row_labels, col_labels = list(images), list(class_names)
+    if transpose:
+        grid = grid.swapaxes(0, 1)
+        row_labels, col_labels = col_labels, row_labels
+
+    nrows, ncols = len(row_labels), len(col_labels)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(width, cell_size * nrows + 0.2), squeeze=False)
     fig.get_layout_engine().set(w_pad=0.01, h_pad=0.01, wspace=0, hspace=0)
 
-    for row, (label, batch) in zip(axes, images.items()):
+    for row, label, batch in zip(axes, row_labels, grid):
         for ax, image in zip(row, batch):
             ax.imshow(image[0], cmap="gray", vmin=0, vmax=1)
             ax.set(xticks=[], yticks=[])
         row[0].set_ylabel(label, rotation=0, ha="right", va="center")
-    for ax, name in zip(axes[0], class_names):
+    for ax, name in zip(axes[0], col_labels):
         ax.set_title(name, fontsize="small")
 
     sns.despine(fig=fig, left=True, bottom=True)
