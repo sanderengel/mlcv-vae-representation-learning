@@ -7,7 +7,7 @@ Sander Engel Thilo (saet@itu.dk)
 How does the KL weight $\beta$ shape the latent space of a variational autoencoder?
 We implement a convolutional autoencoder (AE), $\beta$-VAEs, and a VQ-VAE from scratch in PyTorch, and compare them on Fashion-MNIST.
 
-The $\beta$-VAEs are trained with $\beta \in \{\,0.125, 0.25, \dots, 8, 16\,\}$ (powers of two).
+The $\beta$-VAEs are trained with $\beta \in \lbrace\thinspace 0.125, 0.25, \dots, 8, 16 \thinspace\rbrace$ (powers of two).
 Each of the 10 configurations is trained with 10 seeds, giving 100 runs in total.
 
 ## Results
